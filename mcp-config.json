@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "chrome": {
+      "command": "python3",
+      "args": ["src/chrome_mcp_server.py"],
+      "cwd": "/Users/henry/Desktop/公司/chrome-mcp-bridge",
+      "env": {
+        "CHROME_CDP_PORT": "9222"
+      }
+    }
+  }
+}
