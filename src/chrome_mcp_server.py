@@ -123,7 +123,7 @@ class NativeHostClient:
             raise ConnectionError("Not connected to native host")
         self._request_id += 1
         req_id = self._request_id
-        future: asyncio.Future = asyncio.get_event_loop().create_future()
+        future: asyncio.Future = asyncio.get_running_loop().create_future()
         self._pending[req_id] = future
         try:
             await self._send({
@@ -262,7 +262,7 @@ class CDPClient:
     async def _send_cmd(self, method: str, params: dict | None = None, timeout: float = 30.0) -> dict:
         self._msg_id += 1
         mid = self._msg_id
-        fut = asyncio.get_event_loop().create_future()
+        fut = asyncio.get_running_loop().create_future()
         self._pending[mid] = fut
         try:
             await self._ws.send(json.dumps({"id": mid, "method": method, "params": params or {}}))
@@ -283,6 +283,8 @@ class CDPClient:
         v = val.get("value")
         if isinstance(v, (dict, list)):
             return json.dumps(v, ensure_ascii=False, indent=2)
+        if isinstance(v, bool):
+            return "true" if v else "false"
         return str(v) if v is not None else val.get("description", "undefined")
 
     # -- High-level methods matching MCP tool interface --
@@ -291,8 +293,8 @@ class CDPClient:
         await self._send_cmd("Page.navigate", {"url": url})
         await asyncio.sleep(1)  # basic wait for navigation
         # Wait for load event
-        deadline = asyncio.get_event_loop().time() + 15
-        while asyncio.get_event_loop().time() < deadline:
+        deadline = asyncio.get_running_loop().time() + 15
+        while asyncio.get_running_loop().time() < deadline:
             try:
                 ev = await asyncio.wait_for(self._events.get(), timeout=1.0)
                 if ev.get("method") in ("Page.loadEventFired", "Page.frameStoppedLoading"):
