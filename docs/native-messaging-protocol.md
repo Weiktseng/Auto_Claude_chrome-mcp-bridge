@@ -187,10 +187,10 @@ Native host 將此轉發給所有連線的 MCP client。
 
 ---
 
-## 工具清單 (22 Tools)
+## 工具清單 (22 Tools, 含 find)
 
 工具註冊順序（來自 `gt` array）：
-`read_page, find, form_input, computer, navigate, get_page_text, tabs_context, tabs_context_mcp, tabs_create_mcp, tabs_close_mcp, update_plan, upload_image, file_upload, read_console_messages, read_network_requests, resize_window, gif_creator, javascript_tool, shortcuts_list, shortcuts_execute, turn_answer_start`
+`read_page, find, form_input, computer, navigate, get_page_text, tabs_context, tabs_create, tabs_context_mcp, tabs_create_mcp, tabs_close_mcp, update_plan, upload_image, file_upload, read_console_messages, read_network_requests, resize_window, gif_creator, javascript_tool, shortcuts_list, shortcuts_execute, turn_answer_start`
 
 ### 瀏覽器互動
 
@@ -199,18 +199,18 @@ Native host 將此轉發給所有連線的 MCP client。
 | `computer` | 滑鼠/鍵盤/截圖 | `action` (left_click, right_click, type, screenshot, wait, scroll, key, left_click_drag, double_click, triple_click, zoom, scroll_to, hover), `coordinate` [x,y], `text`, `ref`, `modifiers`, `duration`, `scroll_direction`, `scroll_amount`, `start_coordinate`, `region`, `repeat` |
 | `navigate` | URL 導航 | `url`, `force` |
 | `javascript_tool` | 執行 JS | `action: "javascript_exec"`, `text` (code) |
-| `find` | 自然語言找元素（內部用 Claude Haiku） | `query` (自然語言描述) |
-| `read_page` | 讀取 accessibility tree | `filter` (all, interactive), `ref_id`, `depth` (default 15), `max_chars` (default 50000) |
-| `get_page_text` | 提取頁面文字 | `max_chars` (default 50000) |
-| `read_console_messages` | 讀取 console log | `onlyErrors`, `clear`, `pattern`, `limit` |
-| `read_network_requests` | 讀取網路請求 | `pattern`, `clear` |
+| `find` | 自然語言找元素（內部用 Claude Haiku） | `query` (自然語言描述), `tabId` |
+| `read_page` | 讀取 accessibility tree | `filter` (all, interactive), `ref_id`, `depth` (default 15), `max_chars` (default 50000), `tabId` |
+| `get_page_text` | 提取頁面文字 | `max_chars` (default 50000), `tabId` |
+| `read_console_messages` | 讀取 console log | `onlyErrors`, `clear`, `pattern`, `limit`, `tabId` |
+| `read_network_requests` | 讀取網路請求 | `pattern`, `clear`, `tabId` |
 | `resize_window` | 調整視窗大小 | `width`, `height` |
 
 ### 表單/檔案
 
 | Tool | 說明 | 關鍵參數 |
 |------|------|----------|
-| `form_input` | 設定表單值 | `ref` (元素 ref_id), `value` |
+| `form_input` | 設定表單值 | `ref` (元素 ref_id), `value`, `tabId` |
 | `file_upload` | 上傳檔案 | `paths` (array), `ref` |
 | `upload_image` | 上傳截圖/圖片 | `imageId`, `ref`, `coordinate`, `filename` |
 
@@ -219,6 +219,7 @@ Native host 將此轉發給所有連線的 MCP client。
 | Tool | 說明 | 關鍵參數 |
 |------|------|----------|
 | `tabs_context` | 取得當前 tab group 資訊 | (無必要參數) |
+| `tabs_create` | 在當前 tab group 建 tab | (無必要參數) |
 | `tabs_context_mcp` | 取得 MCP tab group | `createIfEmpty` |
 | `tabs_create_mcp` | 在 MCP group 建 tab | (無必要參數) |
 | `tabs_close_mcp` | 關閉 MCP tab | `tabId` |
