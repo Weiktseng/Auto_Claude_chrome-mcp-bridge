@@ -1,0 +1,59 @@
+# Chrome MCP Bridge — 逆向 chrome-native-host，建立 stdio MCP server
+
+## 目標
+
+建立一個 stdio MCP server，讓 `claude --print`（headless 模式）能透過 Chrome 擴充套件操控真實 Chrome 瀏覽器。
+
+## 背景
+
+Claude.app 的「Claude in Chrome」功能透過 SDK MCP 運作，只在 app 互動模式可用。
+`claude --print` 無法使用 SDK MCP（需要 Electron runtime host）。
+
+但 SDK MCP 底層是透過 chrome-native-host（獨立 binary，stdio 協議）跟 Chrome 擴充套件通訊。
+如果逆向這個 binary 的訊息格式，就能建立一個 stdio MCP server 讓 --print 也能操控 Chrome。
+
+## 關鍵資訊
+
+- Native Messaging Host binary: `/Applications/Claude.app/Contents/Helpers/chrome-native-host`
+  - Mach-O universal binary (x86_64 + arm64)，Rust 編寫
+  - 2.1MB，使用 serde_json、tokio runtime
+- Host 設定: `~/Library/Application Support/Google/Chrome/NativeMessagingHosts/com.anthropic.claude_browser_extension.json`
+  - type: "stdio"
+  - allowed extensions: fcoeoabgfenejglbffodgkkbkcdhcgfn（正式版）等 3 個
+- Chrome 擴充套件: version 1.0.63
+  - 權限: tabs, activeTab, scripting, debugger, tabGroups, nativeMessaging, <all_urls> 等
+  - 有 accessibility-tree.js content script（注入所有頁面）
+- Binary strings 裡發現的關鍵字:
+  - `tool_request`, `method`, `params` — MCP-like 通訊格式
+  - `mcp_connected`, `status_response`, `native_host_version: 0.1.0`
+  - `Handling Chrome message type:`
+  - Socket server 模式（也支援 socket 連線）
+
+## 交付物
+
+1. **逆向文件**: chrome-native-host 的訊息格式（JSON schema）
+2. **stdio MCP server**（Python）: 對外提供 MCP 工具介面，對內透過 chrome-native-host 或直接 Chrome DevTools Protocol 操控 Chrome
+3. **功能對照**:
+   - `tabs_context` → 取得 tab 列表
+   - `navigate(url)` → 導航
+   - `screenshot` → 截圖
+   - `find(query)` → 自然語言找元素（解析 accessibility tree）
+   - `click(ref)` → 點擊元素
+   - `fill(ref, value)` → 填寫表單
+   - `get_page_text` → 提取頁面文字
+   - `javascript(code)` → 執行 JS
+4. **MCP 設定**: 可直接加入專案 `.mcp.json` 使用
+
+## 關鍵需求
+
+- **Headed 模式**：必須操控真實 Chrome（有登入狀態、cookie），不是 headless
+- **自動操作能力**：能按按鈕、填表單、發文（例如在社群平台自動發文）
+- **人類可觀察**：操作過程在螢幕上可見，人類能看到 agent 在做什麼
+
+## 優先序
+
+1. 先逆向 chrome-native-host 的訊息格式
+2. 嘗試直接跟它通訊
+3. 如果逆向太困難，fallback 到用 Chrome DevTools Protocol (CDP) 直接連 Chrome
+4. 包成 stdio MCP server
+5. 驗證：從 `claude --print` 操控真實 Chrome，完成一次自動操作（導航 → 點擊 → 填寫 → 送出）

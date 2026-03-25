@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" data-theme="claude">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/icon-128.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Claude Options</title>
+    <script>
+      // Set initial theme mode based on system preference
+      (function () {
+        const isDark = window.matchMedia(
+          "(prefers-color-scheme: dark)",
+        ).matches;
+        document.documentElement.setAttribute(
+          "data-mode",
+          isDark ? "dark" : "light",
+        );
+        // Listen for system theme changes
+        window
+          .matchMedia("(prefers-color-scheme: dark)")
+          .addEventListener("change", (e) => {
+            document.documentElement.setAttribute(
+              "data-mode",
+              e.matches ? "dark" : "light",
+            );
+          });
+      })();
+    </script>
+    <script type="module" crossorigin src="/assets/options-DqKVZxhk.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/index-BVS4T5_D.js">
+    <link rel="modulepreload" crossorigin href="/assets/index-DNtFAf1k.js">
+    <link rel="modulepreload" crossorigin href="/assets/permissions-CekpULR3.js">
+    <link rel="modulepreload" crossorigin href="/assets/SchedulingFields-Cy2LIzhx.js">
+    <link rel="modulepreload" crossorigin href="/assets/PermissionManager-CJSz_Ehp.js">
+    <link rel="modulepreload" crossorigin href="/assets/useStorageState-BE3Yt7Gz.js">
+    <link rel="modulepreload" crossorigin href="/assets/TasksTab-CR2P-ySL.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-CB5pNf1a.css">
+    <link rel="stylesheet" crossorigin href="/assets/SchedulingFields-Yc8ZgKTU.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

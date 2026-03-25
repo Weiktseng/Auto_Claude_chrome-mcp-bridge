@@ -1,0 +1,2 @@
+/Applications/Claude.app/Contents/Helpers/chrome-native-host
+version: %assertion failed: nextspec > 0i64 is out of range for i32invalid offset hourinvalid offset minuteinvalid offset secondout of range date timeinvalid DST start or end timeDST start and end rules must be providedremaining data after parsing TZ stringinvalid day time hourinvalid day time minuteinvalid day time second

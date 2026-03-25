@@ -1,0 +1,6 @@
+.auto_claude/logs/
+.auto_claude/comms/reviewer_memory.md
+.auto_claude/comms/human_message_history.log
+__pycache__/
+*.pyc
+.env

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" data-theme="claude">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/icon-128.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Claude for Chrome</title>
+    <script>
+      // Set initial theme mode based on system preference
+      (function () {
+        const isDark = window.matchMedia(
+          "(prefers-color-scheme: dark)",
+        ).matches;
+        document.documentElement.setAttribute(
+          "data-mode",
+          isDark ? "dark" : "light",
+        );
+        // Listen for system theme changes
+        window
+          .matchMedia("(prefers-color-scheme: dark)")
+          .addEventListener("change", (e) => {
+            document.documentElement.setAttribute(
+              "data-mode",
+              e.matches ? "dark" : "light",
+            );
+          });
+      })();
+    </script>
+    <script type="module" crossorigin src="/assets/sidepanel-BiDE6lSz.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/index-BVS4T5_D.js">
+    <link rel="modulepreload" crossorigin href="/assets/index-DNtFAf1k.js">
+    <link rel="modulepreload" crossorigin href="/assets/permissions-CekpULR3.js">
+    <link rel="modulepreload" crossorigin href="/assets/SchedulingFields-Cy2LIzhx.js">
+    <link rel="modulepreload" crossorigin href="/assets/PermissionManager-CJSz_Ehp.js">
+    <link rel="modulepreload" crossorigin href="/assets/useStorageState-BE3Yt7Gz.js">
+    <link rel="modulepreload" crossorigin href="/assets/client-D-oCQL9O.js">
+    <link rel="modulepreload" crossorigin href="/assets/mcpPermissions-BMYhscIY.js">
+    <link rel="modulepreload" crossorigin href="/assets/SessionPool-CctbMgd7.js">
+    <link rel="modulepreload" crossorigin href="/assets/punycode.es6-D49_gIz_.js">
+    <link rel="modulepreload" crossorigin href="/assets/PairingPrompt-DD1iPYEK.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-CB5pNf1a.css">
+    <link rel="stylesheet" crossorigin href="/assets/SchedulingFields-Yc8ZgKTU.css">
+    <link rel="stylesheet" crossorigin href="/assets/sidepanel-BKDRSzmY.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
