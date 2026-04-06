@@ -1,52 +1,75 @@
 # Chrome MCP Bridge
 
-stdio MCP server that controls a **real Chrome browser** — with cookies, login state, and extensions intact.
+Part of a **24/7 fully-automated unmanned software development system**. This is a standalone component; the core system is proprietary.
 
-Works with `claude --print`, Claude Code projects, or any MCP-compatible client.
+AI-driven browser automation for **real Chrome** — with cookies, login sessions, and extensions intact.
+
+This stdio MCP server lets [Claude Code](https://claude.ai/code) (`claude --print`) control a visible Chrome browser through the Chrome DevTools Protocol. Unlike headless automation, everything happens in a real browser window — government reviewers can watch every action live.
+
+## What It Does
+
+An AI agent can:
+- **Navigate** to any URL (government portals, internal systems)
+- **Read** page content and accessibility trees
+- **Fill forms** automatically (text fields, dropdowns, radio buttons)
+- **Click buttons** and submit forms
+- **Take screenshots** at every step for audit trails
+- **Execute JavaScript** for advanced interactions
+
+All operations use the user's real Chrome profile — existing logins, cookies, and sessions are preserved.
 
 ## Requirements
 
-- **Python 3.10+**
-- **Google Chrome** (macOS)
-- pip packages: `mcp`, `websockets`
+| Requirement | Version |
+|-------------|---------|
+| Python | 3.10+ |
+| Google Chrome | macOS |
+| pip packages | `mcp`, `websockets` (installed by setup) |
 
-## Install (2 minutes)
+## Quick Start (Clean Machine)
 
 ```bash
-git clone <this-repo> && cd chrome-mcp-bridge
-
-# One-command setup (installs deps, generates mcp-config.json)
+# 1. Clone and install
+cd chrome-mcp-bridge
 bash setup.sh
+
+# 2. Launch Chrome with debugging
+./launch_chrome.sh
+
+# 3. Run the demo
+python3 scripts/demo.py
 ```
 
-## Usage
+Screenshots are saved to `demo_output/`.
 
-### Step 1: Launch Chrome with debugging
+## Usage with Claude Code
+
+### Option A: One-shot command
 
 ```bash
-./scripts/start-chrome-debug.sh
+claude --print --mcp-config mcp-config.json \
+  "Navigate to google.com and take a screenshot"
 ```
 
-This starts Chrome on port 9222 with your existing profile (cookies/logins preserved via symlinks).
+### Option B: Add to any project
 
-### Step 2: Use with Claude Code
+Copy the generated `mcp-config.json` into your project as `.mcp.json`, or add the server block manually:
 
-The `setup.sh` script generates a `mcp-config.json` with the correct absolute path. Use it directly:
-
-```bash
-claude --print --mcp-config mcp-config.json "Navigate to google.com and take a screenshot"
+```json
+{
+  "mcpServers": {
+    "chrome": {
+      "command": "python3",
+      "args": ["/absolute/path/to/src/chrome_mcp_server.py"],
+      "env": { "CHROME_CDP_PORT": "9222" }
+    }
+  }
+}
 ```
 
-Or copy the generated config into any project's `.mcp.json`.
+`setup.sh` generates `mcp-config.json` with the correct absolute path automatically.
 
-### Step 3: Run the demo
-
-```bash
-# Chrome must be running with debugging (Step 1)
-CHROME_CDP_PORT=9222 python3 scripts/demo.py
-```
-
-## Available MCP Tools
+## Available Tools
 
 | Tool | Description |
 |------|-------------|
@@ -58,12 +81,12 @@ CHROME_CDP_PORT=9222 python3 scripts/demo.py
 | `scroll(coordinate, direction, amount)` | Scroll at position |
 | `hover(coordinate)` | Hover mouse |
 | `drag(start, end)` | Drag from `[x1,y1]` to `[x2,y2]` |
-| `find(query)` | Find elements by description |
+| `find(query)` | Find elements by natural language description |
 | `form_input(ref, value)` | Fill form field (CSS selector or `x,y`) |
-| `read_page(filter)` | Read accessibility tree |
-| `get_page_text()` | Extract page text |
+| `read_page(filter)` | Read accessibility tree (`all` / `interactive`) |
+| `get_page_text()` | Extract visible page text |
 | `javascript(code)` | Execute JS in active tab |
-| `read_console()` | Read browser console |
+| `read_console()` | Read browser console logs |
 | `tabs_context()` | List open tabs |
 | `tabs_create(url)` | Open new tab |
 | `tabs_close(tab_id)` | Close tab |
@@ -75,30 +98,53 @@ CHROME_CDP_PORT=9222 python3 scripts/demo.py
 
 ```
 claude --print / Claude Code
-        │ stdio (MCP JSON-RPC)
-        ▼
+        | stdio (MCP JSON-RPC)
+        v
   chrome_mcp_server.py
-        │
-        ├── Primary: chrome-native-host socket (when Claude extension active)
-        └── Fallback: Chrome DevTools Protocol (CDP) via websocket
-                │
-                ▼
+        |
+        +-- Primary: chrome-native-host socket (Claude extension)
+        +-- Fallback: Chrome DevTools Protocol (CDP) via websocket
+                |
+                v
           Google Chrome (--remote-debugging-port=9222)
 ```
 
 The server auto-detects which backend is available. CDP mode works without the Claude extension.
 
+## Demo Script
+
+`scripts/demo.py` runs an end-to-end demonstration:
+
+1. Navigates to a form page (httpbin.org)
+2. Screenshots the empty form
+3. Finds and fills all form fields automatically
+4. Screenshots the filled form
+5. Submits the form
+6. Screenshots and reads the result
+
+```bash
+# Chrome must be running with debugging first
+./launch_chrome.sh
+python3 scripts/demo.py
+```
+
+Output screenshots are saved to `demo_output/` for review.
+
 ## Troubleshooting
 
 **"Could not connect to Chrome"**
 - Ensure Chrome is running with `--remote-debugging-port=9222`
-- Run `curl http://localhost:9222/json/version` to verify CDP is reachable
+- Verify: `curl http://localhost:9222/json/version`
 
 **Chrome won't start (port in use)**
-- Another Chrome instance may have the debug port. Close it or use a different port:
+- Another Chrome instance may hold the port. Close it or use a different port:
   ```bash
-  ./scripts/start-chrome-debug.sh 9333
+  ./launch_chrome.sh 9333
   ```
 
 **Profile/cookies not loading**
-- The debug profile symlinks to your default Chrome profile. If Chrome is already running normally, it may lock the profile. Close the normal Chrome first, then launch via the script.
+- If Chrome is already running normally, it locks the profile. Close Chrome first, then launch via the script.
+
+**setup.sh fails on `pip install`**
+- Ensure `pip3` is available: `python3 -m ensurepip --upgrade`
+- Or use a virtual environment: `python3 -m venv .venv && source .venv/bin/activate && bash setup.sh`
